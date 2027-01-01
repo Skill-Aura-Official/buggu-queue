@@ -52,3 +52,16 @@ class Queue:
         _check(room)
         with self._lock:
             return len(self._data.pop(room, ()))
+
+    def remove(self, room, track):
+        """Cancel one request. Return False if it is absent. Release empty rooms."""
+        _check(room)
+        _check(track)
+        with self._lock:
+            queue = self._data.get(room)
+            if not queue or track not in queue:
+                return False
+            queue.remove(track)
+            if not queue:
+                del self._data[room]
+            return True

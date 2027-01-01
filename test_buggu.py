@@ -32,6 +32,20 @@ class TestQueue(unittest.TestCase):
         self.assertEqual(q.take("a"), "one")
         self.assertTrue(q.add("b", "one"))
 
+    def test_remove(self):
+        q = Queue(1, 3)
+        for t in ("a", "b", "c"):
+            q.add("r", t)
+        self.assertTrue(q.remove("r", "b"))
+        self.assertFalse(q.remove("r", "b"))
+        self.assertFalse(q.remove("other", "a"))
+        self.assertEqual(q.pending("r"), ("a", "c"))
+        q.remove("r", "a")
+        q.remove("r", "c")
+        self.assertTrue(q.add("new", "x"))
+        self.assertRaises(ValueError, q.remove, " ", "a")
+        self.assertRaises(ValueError, q.remove, "r", None)
+
     def test_invalid(self):
         for x in (" ", "x"*257, None, 1):
             self.assertRaises(ValueError, Queue().add, x, "track")
