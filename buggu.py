@@ -48,6 +48,19 @@ class Queue:
         with self._lock:
             return tuple(self._data.get(room, ()))
 
+    def remove(self, room, track):
+        """Remove one pending track. Return False if absent. Release empty rooms."""
+        _check(room)
+        _check(track)
+        with self._lock:
+            queue = self._data.get(room)
+            if not queue or track not in queue:
+                return False
+            queue.remove(track)
+            if not queue:
+                del self._data[room]
+            return True
+
     def clear(self, room):
         _check(room)
         with self._lock:
