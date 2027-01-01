@@ -39,6 +39,22 @@ class TestQueue(unittest.TestCase):
         for n in (0, True, 1.2, -1):
             self.assertRaises(ValueError, Queue, n)
 
+    def test_remove(self):
+        q = Queue(rooms=1, tracks=3)
+        self.assertFalse(q.remove("a", "missing"))
+        q.add("a", "first")
+        q.add("a", "second")
+        q.add("a", "third")
+        self.assertFalse(q.remove("a", "missing"))
+        self.assertTrue(q.remove("a", "second"))
+        self.assertEqual(q.pending("a"), ("first", "third"))
+        self.assertFalse(q.remove("a", "second"))
+        self.assertTrue(q.remove("a", "first"))
+        self.assertTrue(q.remove("a", "third"))
+        # Removing the last track frees the room so another room can be created.
+        self.assertTrue(q.add("b", "only"))
+        self.assertEqual(q.pending("b"), ("only",))
+
     def test_concurrent_duplicates(self):
         q = Queue()
         with ThreadPoolExecutor(8) as pool:
